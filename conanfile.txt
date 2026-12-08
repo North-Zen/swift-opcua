@@ -1,0 +1,9 @@
+[requires]
+open62541/1.4.20
+
+[options]
+open62541/*:shared=False
+open62541/*:encryption=False
+
+[generators]
+PkgConfigDeps

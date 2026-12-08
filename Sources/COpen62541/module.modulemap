@@ -1,0 +1,4 @@
+module COpen62541 [system] {
+    header "shim.h"
+    export *
+}
