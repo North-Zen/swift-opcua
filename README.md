@@ -47,7 +47,9 @@ try client.write(.double(30), to: "temp")
 
 ## Notes
 
-- Tested on macOS (arm64). Linux is untested.
+- Tested on macOS (arm64) and Linux (aarch64, Swift 6.2, Ubuntu 24.04 container). On Linux you need `build-essential`,
+  `cmake` and `pkg-config`; Conan builds open62541 from source, and `bootstrap.sh` switches off its LTO there because
+  GCC's LTO objects cannot be linked by SwiftPM's clang.
 - `Client` and `Server` serialise calls with a lock; open62541 objects are not thread-safe.
 - VS Code: open the folder with the Swift extension; `.vscode/settings.json` sets `PKG_CONFIG_PATH` and the Testing flags needed on Command Line Tools (no Xcode). Run `./scripts/bootstrap.sh` once first.
 - On the command line with only Command Line Tools, `swift test` needs the same flags: `-Xswiftc -F<CLT>/Library/Developer/Frameworks -Xlinker -F<CLT>/Library/Developer/Frameworks -Xlinker -rpath -Xlinker <CLT>/Library/Developer/Frameworks`.
