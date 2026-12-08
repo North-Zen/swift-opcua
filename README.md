@@ -4,6 +4,7 @@ A small Swift wrapper around [open62541](https://www.open62541.org/) (OPC UA), w
 supplied by [Conan Center](https://conan.io/center/recipes/open62541) instead of vendored sources.
 
 > Status: early. Scalar read/write, client and server. No arrays, structures, browse, subscriptions or security yet.
+> Behavior is defined in [SPEC.md](SPEC.md) (EARS + RFC 2119); every requirement ID appears in a test name, checked by `scripts/check-spec.sh`.
 
 ## How it fits together
 
