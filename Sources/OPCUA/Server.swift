@@ -3,17 +3,18 @@ import Foundation
 
 /// An OPC UA server hosting scalar variables.
 public final class Server: @unchecked Sendable {
-    private var raw: OpaquePointer?
+    private let raw: OpaquePointer                    // owned; freed in deinit
     private let lock = NSLock()
     private let running = ManagedFlag()
 
     public init(port: UInt16 = 4840) throws {
         guard let s = UA_Server_new() else { throw UAError(UInt32(UA_STATUSCODE_BADOUTOFMEMORY)) }
         raw = s
-        try UAError.check(UA_ServerConfig_setMinimal(UA_Server_getConfig(s), port, nil))
+        do { try UAError.check(UA_ServerConfig_setMinimal(UA_Server_getConfig(s), port, nil)) }
+        catch { UA_Server_delete(s); throw error }      // a failed init never reaches deinit, so free here
     }
 
-    deinit { if let raw { UA_Server_delete(raw) } }
+    deinit { UA_Server_delete(raw) }
 
     /// Adds a writable variable under the Objects folder.
     public func addVariable(_ node: NodeID, name: String, initial: UAValue) throws {
@@ -79,7 +80,7 @@ public final class Server: @unchecked Sendable {
 
     private func locked<R>(_ body: (OpaquePointer) throws -> R) rethrows -> R {
         lock.lock(); defer { lock.unlock() }
-        return try body(raw!)
+        return try body(raw)
     }
 }
 
