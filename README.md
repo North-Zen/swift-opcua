@@ -48,7 +48,8 @@ try client.write(.double(30), to: "temp")
 
 - Tested on macOS (arm64). Linux is untested.
 - `Client` and `Server` serialise calls with a lock; open62541 objects are not thread-safe.
-- With only Command Line Tools installed, `swift test` may need `-Xswiftc -F<CLT>/Library/Developer/Frameworks` flags; CI uses full Xcode.
+- VS Code: open the folder with the Swift extension; `.vscode/settings.json` sets `PKG_CONFIG_PATH` and the Testing flags needed on Command Line Tools (no Xcode). Run `./scripts/bootstrap.sh` once first.
+- On the command line with only Command Line Tools, `swift test` needs the same flags: `-Xswiftc -F<CLT>/Library/Developer/Frameworks -Xlinker -F<CLT>/Library/Developer/Frameworks -Xlinker -rpath -Xlinker <CLT>/Library/Developer/Frameworks`.
 
 ## License
 
