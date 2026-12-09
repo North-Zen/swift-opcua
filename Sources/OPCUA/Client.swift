@@ -7,10 +7,26 @@ public final class Client: @unchecked Sendable {
     private var raw: OpaquePointer?
     private let lock = NSLock()
 
-    public init() throws {
+    /// open62541's default response timeout (`UA_ClientConfig.timeout`), in milliseconds.
+    public static let defaultTimeoutMs: UInt32 = 5000
+
+    /// - Parameter timeoutMs: `UA_ClientConfig.timeout`: how long a blocking call (connect, read, write) waits for
+    ///   the server before failing with `BadTimeout`. Defaults to 5000 ms (the open62541 default). 0 means
+    ///   "no timeout" in open62541 and is rejected here, because a hung server would block the caller forever.
+    public init(timeoutMs: UInt32 = Client.defaultTimeoutMs) throws {
+        guard timeoutMs > 0 else { throw UAError(UInt32(UA_STATUSCODE_BADINVALIDARGUMENT)) }
         guard let c = UA_Client_new() else { throw UAError(UInt32(UA_STATUSCODE_BADOUTOFMEMORY)) }
         raw = c
-        try UAError.check(UA_ClientConfig_setDefault(UA_Client_getConfig(c)))
+        let config = UA_Client_getConfig(c)
+        try UAError.check(UA_ClientConfig_setDefault(config))
+        config?.pointee.timeout = timeoutMs
+    }
+
+    /// The response timeout in effect, read back from the C configuration.
+    public var timeoutMs: UInt32 {
+        lock.lock(); defer { lock.unlock() }
+        guard let raw, let config = UA_Client_getConfig(raw) else { return 0 }
+        return config.pointee.timeout
     }
 
     deinit {

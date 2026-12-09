@@ -102,4 +102,47 @@ import Testing
         let client = try Client()
         #expect(throws: UAError.self) { try client.connect(to: "opc.tcp://localhost:48499") }
     }
+
+    @Test("REQ-OPCUA-011")
+    func timeoutDefaultsToFiveSecondsAndIsConfigurable() throws {
+        #expect(try Client().timeoutMs == 5000)
+        #expect(try Client(timeoutMs: 1234).timeoutMs == 1234)
+    }
+
+    @Test("REQ-OPCUA-012")
+    func connectToHungServerFailsWithinTimeout() throws {
+        let (listener, port) = try silentListener()
+        defer { close(listener) }
+        let client = try Client(timeoutMs: 700)
+        let t0 = DispatchTime.now()
+        #expect(throws: UAError.self) { try client.connect(to: "opc.tcp://127.0.0.1:\(port)") }
+        let elapsed = Double(DispatchTime.now().uptimeNanoseconds - t0.uptimeNanoseconds) / 1e6
+        #expect(elapsed >= 500 && elapsed < 2500, "connect took \(elapsed) ms with a 700 ms timeout")
+    }
+
+    @Test("REQ-OPCUA-013")
+    func zeroTimeoutIsRejected() {
+        #expect(throws: UAError.self) { try Client(timeoutMs: 0) }
+    }
+
+    /// A listening socket nobody accepts on: the kernel completes the TCP handshake, and nothing ever answers.
+    func silentListener() throws -> (Int32, UInt16) {
+        #if canImport(Darwin)
+        let s = socket(AF_INET, SOCK_STREAM, 0)
+        #else
+        let s = socket(AF_INET, Int32(SOCK_STREAM.rawValue), 0)
+        #endif
+        var addr = sockaddr_in()
+        addr.sin_family = sa_family_t(AF_INET)
+        addr.sin_addr.s_addr = inet_addr("127.0.0.1")   // port 0: the kernel picks a free one
+        let bound = withUnsafePointer(to: &addr) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { bind(s, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) }
+        }
+        guard bound == 0, listen(s, 16) == 0 else { close(s); throw UAError(0x8002_0000) }
+        var len = socklen_t(MemoryLayout<sockaddr_in>.size)
+        _ = withUnsafeMutablePointer(to: &addr) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { getsockname(s, $0, &len) }
+        }
+        return (s, UInt16(bigEndian: addr.sin_port))
+    }
 }

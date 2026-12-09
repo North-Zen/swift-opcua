@@ -21,6 +21,9 @@ A "scalar" is one of: `bool`, `int32`, `uint32`, `int64`, `float`, `double`, `st
 | REQ-OPCUA-008 | IF the Server rejects a write, THEN the Server MUST keep the old value of the variable. | `REQ-OPCUA-008` |
 | REQ-OPCUA-009 | IF the node does not exist, THEN `read` MUST throw `UAError` `BadNodeIdUnknown`. | `REQ-OPCUA-009` |
 | REQ-OPCUA-010 | WHEN a variable holds any scalar type, the Client MUST read and write it without loss. | `REQ-OPCUA-010` |
+| REQ-OPCUA-011 | WHEN no timeout is given, the Client MUST use the open62541 default of 5000 ms; WHEN `timeoutMs` is given, the Client MUST use it. | `REQ-OPCUA-011` |
+| REQ-OPCUA-012 | IF the Server accepts the TCP connection but never answers, THEN `connect` MUST throw `UAError` within about `timeoutMs`. | `REQ-OPCUA-012` |
+| REQ-OPCUA-013 | IF `timeoutMs` is 0 (open62541: no timeout), THEN `init` MUST throw `UAError` `BadInvalidArgument`. | `REQ-OPCUA-013` |
 
 ## Scenarios (Gherkin)
 
