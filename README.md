@@ -1,6 +1,6 @@
-# -ོ Swift OPC UA
+<h1 align="center">-ོ Swift OPC UA</h1>
 
-> **Wrapped** · C library: [open62541](https://www.open62541.org/) (via Conan)
+<p align="center"><b>Wrapped</b> · C library: <a href="https://www.open62541.org/">open62541</a> (via Conan)</p>
 
 A small Swift wrapper around [open62541](https://www.open62541.org/) (OPC UA), with the C library
 supplied by [Conan Center](https://conan.io/center/recipes/open62541) instead of vendored sources.
