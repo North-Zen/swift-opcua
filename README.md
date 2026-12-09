@@ -1,8 +1,6 @@
 <p align="center"><img src="docs/swift.png" width="100%" alt="Swift"></p>
 
-<h1 align="center">Swift OPC UA</h1>
-
-<p align="center"><b>Wrapped</b> · C library: <a href="https://www.open62541.org/">open62541</a> (via Conan)</p>
+<h1 align="center">Swift OPC UA - Wrapped C</h1>
 
 <p align="center"><sub>Not affiliated with Apple. Swift and the Swift logo are trademarks of Apple Inc.</sub></p>
 
