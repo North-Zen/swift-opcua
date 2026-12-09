@@ -1,6 +1,10 @@
+<p align="center"><img src="docs/swift.png" width="280" alt="Swift"></p>
+
 <h1 align="center">-ོ Swift OPC UA</h1>
 
 <p align="center"><b>Wrapped</b> · C library: <a href="https://www.open62541.org/">open62541</a> (via Conan)</p>
+
+<p align="center"><sub>Not affiliated with Apple. Swift and the Swift logo are trademarks of Apple Inc.</sub></p>
 
 A small Swift wrapper around [open62541](https://www.open62541.org/) (OPC UA), with the C library
 supplied by [Conan Center](https://conan.io/center/recipes/open62541) instead of vendored sources.
